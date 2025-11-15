@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burning Blossoms Animation</title>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #171514;
+    font-family: sans-serif;
+    color: white;
+  }
+
+  /* Slider container */
+  .controls {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  /* Custom slider styled to blend into #171514 */
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 300px;
+    height: 8px;
+    background: #1e1b1a;
+    border-radius: 5px;
+    outline: none;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+
+  input[type="range"]:hover {
+    opacity: 1;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #a0522d; /* warm ember color */
+    border-radius: 50%;
+    box-shadow: 0 0 8px #ff4500;
+    cursor: pointer;
+  }
+
+  /* Petal styling */
+  .petal {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Cherry_blossom_petal_simple.svg/1024px-Cherry_blossom_petal_simple.svg.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 1;
+    animation: fall linear;
+  }
+
+  /* Burning effect (fades to smoke and shrinks) */
+  @keyframes burn {
+    0% { filter: none; opacity: 1; }
+    50% { filter: brightness(0.6) sepia(1) hue-rotate(-20deg); }
+    75% { opacity: 0.6; transform: scale(0.6); filter: blur(1px); }
+    100% { opacity: 0; transform: scale(0.3) translateY(20px); filter: blur(3px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <input type="range" id="speedSlider" min="1" max="10" value="5">
+</div>
+
+<script>
+  const slider = document.getElementById("speedSlider");
+  let speedMultiplier = 1;
+
+  slider.addEventListener("input", () => {
+    // Speed multiplier (1–10)
+    speedMultiplier = slider.value / 5;
+  });
+
+  function spawnPetal() {
+    const petal = document.createElement("div");
+    petal.classList.add("petal");
+
+    // random starting position
+    petal.style.left = Math.random() * window.innerWidth + "px";
+
+    // base fall duration, adjusted by slider
+    const fallDuration = (5 + Math.random() * 5) / speedMultiplier;
+    petal.style.animationDuration = fallDuration + "s";
+
+    document.body.appendChild(petal);
+
+    // trigger burn animation halfway down
+    setTimeout(() => {
+      petal.style.animation = `burn ${fallDuration / 2}s forwards`;
+    }, (fallDuration * 0.5) * 1000);
+
+    // remove from DOM when done
+    setTimeout(() => {
+      petal.remove();
+    }, fallDuration * 1000);
+  }
+
+  // spawn petals continuously
+  setInterval(spawnPetal, 350);
+</script>
+
+</body>
+</html>
